@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Cookie ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Patrick Hand for classic Peanuts comic strip charm -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Celebration Burst -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Classic Peanuts Sunday Comic Strip Palette & Tokens */
+        :root {
+            --paper-bg: #FFFDF7;
+            --comic-ink: #1E1E1E;
+            --snoopy-red: #D93829;
+            --woodstock-yellow: #FFD43B;
+            --blush-pink: #FF7A9E;
+            --soft-cream: #FAF4E6;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--paper-bg);
+            color: var(--comic-ink);
+            font-family: 'Patrick Hand', cursive, sans-serif;
+            /* Subtle warm halftone newsprint texture */
+            background-image:
+                radial-gradient(rgba(30, 30, 30, 0.07) 1px, transparent 0),
+                radial-gradient(rgba(217, 56, 41, 0.04) 1px, transparent 0);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-comic-display {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+
+        /* Crisp Hand-Drawn Ink Comic Panel Borders */
+        .comic-panel {
+            background: #FFFFFF;
+            border: 3.5px solid var(--comic-ink);
+            box-shadow: 6px 6px 0px var(--comic-ink);
+            border-radius: 20px;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        .comic-btn {
+            border: 3px solid var(--comic-ink);
+            box-shadow: 4px 4px 0px var(--comic-ink);
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.2s ease;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .comic-btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--comic-ink);
+        }
+
+        .comic-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--comic-ink);
+        }
+
+        /* 3D Envelope Flap Animation */
+        .envelope-wrapper {
+            perspective: 1100px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .envelope-wrapper:hover .envelope-flap {
+            transform: rotateX(22deg);
+        }
+
+        .envelope-wrapper.is-opening .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        /* Character & Micro-Interaction Animations */
+        @keyframes happyDance {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            25% { transform: translateY(-16px) rotate(4deg); }
+            50% { transform: translateY(0) rotate(-4deg); }
+            75% { transform: translateY(-12px) rotate(3deg); }
+        }
+
+        @keyframes sadBreathe {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(3px) scaleY(0.985); }
+        }
+
+        @keyframes woodstockBob {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(7deg); }
+        }
+
+        @keyframes cloudFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes floatBurst {
+            0% { transform: translateY(0) scale(0.75) rotate(-6deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-110px) scale(1.25) rotate(10deg); opacity: 0; }
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .snoopy-sad-anim {
+            animation: sadBreathe 2.8s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .snoopy-happy-anim {
+            animation: happyDance 0.72s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .woodstock-anim {
+            animation: woodstockBob 1.5s ease-in-out infinite;
+        }
+
+        .cloud-anim {
+            animation: cloudFloat 2.4s ease-in-out infinite;
+        }
+
+        .pulse-prompt {
+            animation: gentlePulse 2s ease-in-out infinite;
+        }
+
+        .floating-particle {
+            position: absolute;
+            pointer-events: none;
+            animation: floatBurst 2.3s ease-out forwards;
+            z-index: 30;
+        }
+
+        /* Hand-drawn Comic Speech Bubble */
+        .speech-bubble {
+            position: relative;
+            background: #FFFDF7;
+            border: 3px solid var(--comic-ink);
+            border-radius: 22px;
+            box-shadow: 3px 3px 0px rgba(30, 30, 30, 0.14);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 14px 12px 0;
+            border-style: solid;
+            border-color: var(--comic-ink) transparent transparent transparent;
+        }
+
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 11px 9px 0;
+            border-style: solid;
+            border-color: #FFFDF7 transparent transparent transparent;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- MAIN INTERACTIVE CONTAINER -->
+    <main class="w-full max-w-md sm:max-w-lg mx-auto flex flex-col items-center justify-center relative">
+
+        <!-- ========================================================= -->
+        <!-- STAGE 1: CLOSED INTERACTIVE LOVE-LETTER ENVELOPE          -->
+        <!-- ========================================================= -->
+        <section id="envelopeStage" class="w-full flex flex-col items-center text-center transition-all duration-500">
+            
+            <!-- Top Pill Tag -->
+            <div class="mb-4">
+                <span class="inline-flex items-center gap-1.5 bg-[#FFD43B] border-2 border-[#1E1E1E] px-4 py-1 rounded-full text-sm sm:text-base font-bold shadow-[3px_3px_0px_#1E1E1E]">
+                    <span>🐾</span> Special Delivery <span>💌</span>
+                </span>
+            </div>
+
+            <!-- Interactive Envelope Card -->
+            <div id="envelopeCard" onclick="openEnvelope()" class="envelope-wrapper w-full comic-panel p-6 sm:p-8 bg-[#FAF4E6] relative overflow-hidden group">
+                
+                <!-- Snoopy Doghouse Postage Stamp (Top Right) -->
+                <div class="absolute top-4 right-4 w-16 h-18 border-2 border-dashed border-[#D93829] rounded-lg flex flex-col items-center justify-center bg-white p-1.5 rotate-6 shadow-xs">
+                    <!-- Mini Red Doghouse SVG -->
+                    <svg viewBox="0 0 40 36" class="w-8 h-7">
+                        <polygon points="20,2 3,16 37,16" fill="#D93829" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/>
+                        <rect x="8" y="16" width="24" height="18" fill="#D93829" stroke="#1E1E1E" stroke-width="2.5"/>
+                        <path d="M15,34 L15,24 C15,20 25,20 25,24 L25,34 Z" fill="#1E1E1E"/>
+                    </svg>
+                    <span class="text-[10px] font-bold text-[#D93829] uppercase tracking-tight mt-0.5">Cookie Mail</span>
+                </div>
+
+                <!-- Peek-a-boo Snoopy & Woodstock Envelope Illustration -->
+                <div class="w-52 h-44 mx-auto mb-2 flex items-center justify-center">
+                    <svg viewBox="0 0 240 200" class="w-full h-full overflow-visible">
+                        <!-- Envelope Interior Back -->
+                        <rect x="24" y="68" width="192" height="114" rx="14" fill="#EFE4D2" stroke="#1E1E1E" stroke-width="4"/>
+
+                        <!-- Snoopy's Cute Ears & Nose Peeking Over the Flap -->
+                        <g class="group-hover:-translate-y-2 transition-transform duration-300">
+                            <!-- Head -->
+                            <path d="M78,92 C68,54 100,32 132,40 C156,46 172,66 164,88 C158,102 136,105 114,102 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4"/>
+                            <!-- Floppy Black Ear -->
+                            <path d="M86,62 C67,67 64,98 79,104 C91,108 98,87 92,68 Z" fill="#1E1E1E"/>
+                            <!-- Big Cute Black Nose -->
+                            <ellipse cx="164" cy="68" rx="9.5" ry="7.5" fill="#1E1E1E"/>
+                            <ellipse cx="162" cy="65" rx="3" ry="1.8" fill="#FFFFFF" opacity="0.65"/>
+                            <!-- Hopeful Closed Eye Arc -->
+                            <path d="M132,60 Q138,54 144,60" fill="none" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+                            <!-- Sweet Eyebrow -->
+                            <path d="M128,50 Q136,46 143,49" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Little Paws Resting on Envelope Edge -->
+                            <ellipse cx="90" cy="100" rx="12" ry="8.5" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5"/>
+                            <ellipse cx="146" cy="100" rx="12" ry="8.5" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5"/>
+                        </g>
+
+                        <!-- Woodstock Perched Happily on Top Left Corner -->
+                        <g transform="translate(36, 34)" class="woodstock-anim">
+                            <!-- Body & Spiky Feathers -->
+                            <path d="M16,28 C9,28 7,19 13,14 C11,8 17,3 22,7 C25,2 31,5 29,11 C34,12 32,20 26,22 C29,28 23,31 16,28 Z" fill="#FFD43B" stroke="#1E1E1E" stroke-width="2.8"/>
+                            <!-- Happy Beak -->
+                            <path d="M27,13 L37,10 L28,18 Z" fill="#FFD43B" stroke="#1E1E1E" stroke-width="2.2" stroke-linejoin="round"/>
+                            <!-- Eye -->
+                            <circle cx="23" cy="13" r="1.8" fill="#1E1E1E"/>
+                            <!-- Tiny Feet -->
+                            <path d="M18,28 L18,35 M14,35 L22,35 M23,28 L23,35 M20,35 L27,35" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Envelope Front Pocket V-Fold -->
+                        <path d="M24,80 L120,140 L216,80 L216,170 C216,177 210,182 202,182 L38,182 C30,182 24,177 24,170 Z" fill="#FFFDF7" stroke="#1E1E1E" stroke-width="4" stroke-linejoin="round"/>
+
+                        <!-- Animated Top Flap -->
+                        <g class="envelope-flap">
+                            <path d="M24,80 L120,142 L216,80 C216,73 210,68 202,68 L38,68 C30,68 24,73 24,80 Z" fill="#FAF4E6" stroke="#1E1E1E" stroke-width="4" stroke-linejoin="round"/>
+                        </g>
+
+                        <!-- Snoopy Red Heart Wax Seal -->
+                        <g transform="translate(120, 134)" class="group-hover:scale-110 transition-transform">
+                            <circle cx="0" cy="0" r="21" fill="#D93829" stroke="#1E1E1E" stroke-width="3.2"/>
+                            <path d="M0,8 C-11,-1 -11,-10 -4.5,-10 C-1,-10 0,-6.5 0,-6.5 C0,-6.5 1,-10 4.5,-10 C11,-10 11,-1 0,8 Z" fill="#FFFFFF"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Envelope Front Title & Subtle Pulse Prompt -->
+                <h1 class="font-comic-display text-3xl sm:text-4xl font-bold text-[#1E1E1E] tracking-tight mb-1.5">
+                    For Cookie <span class="text-[#D93829]">❤️</span>
+                </h1>
+                <p class="text-stone-600 text-lg sm:text-xl mb-5">
+                    A little Peanuts note straight from the heart
+                </p>
+
+                <div class="pulse-prompt inline-flex items-center gap-2 bg-[#FFD43B] border-3 border-[#1E1E1E] px-6 py-2.5 rounded-full font-comic-display font-bold text-base sm:text-lg shadow-[3px_3px_0px_#1E1E1E]">
+                    <span>Tap to open</span>
+                    <span>🐾</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- STAGE 2 & 3: FULL COMIC STRIP APOLOGY & CELEBRATION CARD  -->
+        <!-- ========================================================= -->
+        <section id="cardStage" class="hidden w-full flex-col gap-4 transition-all duration-500">
+
+            <!-- PANEL 1: EXPRESSIVE SNOOPY & WOODSTOCK ILLUSTRATION -->
+            <div class="comic-panel p-5 sm:p-6 bg-[#FFFDF7] relative overflow-hidden">
+                <!-- Comic Strip Header Badge -->
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1E1E1E] pb-2.5 mb-4">
+                    <span class="font-comic-display font-bold text-xs sm:text-sm tracking-wider uppercase text-[#1E1E1E]">
+                        A SPECIAL EDITION FOR COOKIE ❤️
+                    </span>
+                    <span id="panelStatusBadge" class="bg-[#FF7A9E]/30 text-[#1E1E1E] border-2 border-[#1E1E1E] px-2.5 py-0.5 rounded-full text-xs font-bold">
+                        Puppy Eyes Mode 🥺
+                    </span>
+                </div>
+
+                <!-- Snoopy's Speech Bubble -->
+                <div class="speech-bubble px-4 py-2.5 mb-2 text-center max-w-sm mx-auto">
+                    <p id="snoopySpeechText" class="text-lg sm:text-xl font-bold text-[#1E1E1E] leading-snug">
+                        "I'm really sorry, Cookie... can we watch a movie tomorrow? 🥺"
+                    </p>
+                </div>
+
+                <!-- Dynamic SVG Canvas Container -->
+                <div id="snoopyStageContainer" class="relative w-full h-56 sm:h-64 flex items-center justify-center">
+
+                    <!-- STATE A: SHEEPISH, PUPPY-EYED SNOOPY HOLDING A SINGLE RED FLOWER + WOODSTOCK UNDER PLEADING CLOUD -->
+                    <svg id="sadSnoopySvg" viewBox="0 0 330 245" class="w-full h-full max-w-[310px] snoopy-sad-anim overflow-visible">
+                        <!-- Ground Shadow -->
+                        <ellipse cx="165" cy="224" rx="85" ry="10" fill="rgba(30,30,30,0.12)"/>
+
+                        <!-- Small Floating Broken-Heart / Pleading Cloud above Woodstock -->
+                        <g transform="translate(36, 86)" class="cloud-anim">
+                            <path d="M18,32 C9,32 5,24 11,18 C10,10 19,5 26,10 C32,5 42,9 41,17 C47,22 43,32 34,32 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/>
+                            <!-- Cute Broken Heart Inside Cloud -->
+                            <path d="M25,25 C18,19 18,13 22.5,13 C24.5,13 25.5,15 25.5,15 L24,18 L27,20 L25,25 Z" fill="#FF7A9E"/>
+                            <path d="M26.5,25 C33.5,19 33.5,13 29,13 C27,13 26,15 26,15 L25,18 L28,20 L26.5,25 Z" fill="#D93829"/>
+                            <!-- Tiny Thought Bubbles -->
+                            <circle cx="34" cy="39" r="3" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="2"/>
+                            <circle cx="39" cy="46" r="2" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="1.8"/>
+                        </g>
+
+                        <!-- Sympathetic Woodstock Sitting Next to Snoopy -->
+                        <g transform="translate(52, 152)" class="woodstock-anim">
+                            <!-- Body & Head -->
+                            <path d="M18,44 C9,44 7,31 15,25 C12,17 19,10 26,14 C30,8 38,11 35,19 C40,21 39,30 32,33 C35,41 28,46 18,44 Z" fill="#FFD43B" stroke="#1E1E1E" stroke-width="3"/>
+                            <!-- Drooping Sympathetic Beak -->
+                            <path d="M34,25 L46,28 L35,31 Z" fill="#FFD43B" stroke="#1E1E1E" stroke-width="2.5" stroke-linejoin="round"/>
+                            <!-- Sympathetic Eye & Brow -->
+                            <circle cx="28" cy="22" r="2.1" fill="#1E1E1E"/>
+                            <path d="M23,17 L31,19" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round"/>
+                            <!-- Tiny Feet -->
+                            <path d="M20,44 L20,55 M15,55 L25,55 M28,44 L28,55 M24,55 L32,55" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- SITTING SHEEPISH SNOOPY -->
+                        <g transform="translate(112, 34)">
+                            <!-- Tail (slightly drooping) -->
+                            <path d="M25,148 Q9,155 13,165 Q19,168 28,156" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+
+                            <!-- Sitting Torso -->
+                            <path d="M36,96 C24,116 22,148 32,166 C40,176 66,176 74,166 C82,148 76,116 64,96 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4"/>
+
+                            <!-- Classic Black Spot on Back -->
+                            <path d="M30,124 C24,130 24,144 31,150 C38,146 38,130 30,124 Z" fill="#1E1E1E"/>
+
+                            <!-- Snoopy Red Doghouse Collar -->
+                            <path d="M36,94 Q50,101 65,94 L67,102 Q50,109 34,102 Z" fill="#D93829" stroke="#1E1E1E" stroke-width="3"/>
+
+                            <!-- Sitting Big Snoopy Feet -->
+                            <path d="M32,168 C20,168 16,181 30,183 L52,183 C57,183 57,170 48,168 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5"/>
+                            <path d="M56,168 C46,168 44,181 56,183 L78,183 C84,183 82,170 72,168 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5"/>
+
+                            <!-- SNOOPY HEAD (Tilted sheepishly with big puppy eyes) -->
+                            <g transform="rotate(10, 56, 84)">
+                                <path d="M32,82 C20,62 32,26 64,26 C92,26 118,38 124,56 C128,70 112,84 86,84 C68,84 48,92 32,82 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4"/>
+
+                                <!-- Floppy Black Ear Drooping Slightly -->
+                                <path d="M40,46 C21,52 17,88 32,96 C45,102 54,77 48,52 Z" fill="#1E1E1E"/>
+
+                                <!-- Big Round Black Nose -->
+                                <ellipse cx="123" cy="54" rx="10" ry="8" fill="#1E1E1E"/>
+                                <ellipse cx="121" cy="51" rx="3.2" ry="2" fill="#FFFFFF" opacity="0.65"/>
+
+                                <!-- Puppy-Dog Eye with Cute Catchlight -->
+                                <ellipse cx="86" cy="48" rx="4.5" ry="6" fill="#1E1E1E"/>
+                                <circle cx="87.5" cy="45.5" r="1.6" fill="#FFFFFF"/>
+                                <!-- Worried Pleading Eyebrow -->
+                                <path d="M77,37 Q86,33 94,39" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
+
+                                <!-- Blush Mark -->
+                                <ellipse cx="88" cy="60" rx="6" ry="3.5" fill="#FF7A9E" opacity="0.5"/>
+
+                                <!-- Small Sheepish Wavy Mouth -->
+                                <path d="M93,73 Q101,70 108,74" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
+                            </g>
+
+                            <!-- BOTH PAWS HOLDING OUT A SINGLE RED FLOWER -->
+                            <g transform="translate(64, 108)">
+                                <!-- Flower Stem -->
+                                <path d="M24,26 Q38,-4 48,-24" fill="none" stroke="#3B8746" stroke-width="3.8" stroke-linecap="round"/>
+                                <!-- Leaf -->
+                                <path d="M35,3 Q46,-2 44,7 Q36,8 35,3 Z" fill="#3B8746" stroke="#1E1E1E" stroke-width="2"/>
+                                <!-- Single Red Flower -->
+                                <g transform="translate(49, -26)">
+                                    <circle cx="0" cy="-8.5" r="6.5" fill="#D93829" stroke="#1E1E1E" stroke-width="2"/>
+                                    <circle cx="8.5" cy="-2.5" r="6.5" fill="#D93829" stroke="#1E1E1E" stroke-width="2"/>
+                                    <circle cx="5.5" cy="7.5" r="6.5" fill="#D93829" stroke="#1E1E1E" stroke-width="2"/>
+                                    <circle cx="-5.5" cy="7.5" r="6.5" fill="#D93829" stroke="#1E1E1E" stroke-width="2"/>
+                                    <circle cx="-8.5" cy="-2.5" r="6.5" fill="#D93829" stroke="#1E1E1E" stroke-width="2"/>
+                                    <circle cx="0" cy="0" r="5.5" fill="#FFD43B" stroke="#1E1E1E" stroke-width="2"/>
+                                </g>
+                                <!-- Back Arm & Paw -->
+                                <path d="M4,0 C16,4 26,10 30,18 C32,23 24,27 19,22" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+                                <!-- Front Arm & Paw clasping the stem -->
+                                <path d="M-2,8 C10,12 20,18 24,26 C26,31 18,35 13,30 C6,24 -2,18 -2,18" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+                            </g>
+                        </g>
+                    </svg>
+
+                    <!-- STATE B: ICONIC JOYFUL SNOOPY HAPPY DANCE + WOODSTOCK CHEERING -->
+                    <svg id="happySnoopySvg" viewBox="0 0 330 245" class="hidden w-full h-full max-w-[310px] snoopy-happy-anim overflow-visible">
+                        <!-- Musical Notes, Popcorn & Hearts -->
+                        <text x="28" y="48" font-size="26" fill="#D93829" font-weight="bold">♪</text>
+                        <text x="272" y="46" font-size="26" fill="#FFD43B" stroke="#1E1E1E" stroke-width="0.9">★</text>
+                        <text x="24" y="106" font-size="24">🍿</text>
+                        <text x="275" y="112" font-size="24" fill="#FF7A9E">♥</text>
+                        <text x="38" y="156" font-size="22" fill="#D93829">♥</text>
+                        <text x="268" y="164" font-size="22">🎬</text>
+
+                        <!-- Ground Shadow -->
+                        <ellipse cx="165" cy="226" rx="70" ry="8" fill="rgba(30,30,30,0.12)"/>
+
+                        <!-- Cheering Woodstock with Musical Notes -->
+                        <g transform="translate(234, 62)" class="woodstock-anim">
+                            <text x="16" y="-6" font-size="18" fill="#1E1E1E" font-weight="bold">♫</text>
+                            <path d="M18,42 C10,42 8,30 15,24 C12,17 19,10 25,14 C29,8 37,11 34,18 C39,20 38,29 31,32 C34,39 27,44 18,42 Z" fill="#FFD43B" stroke="#1E1E1E" stroke-width="3"/>
+                            <!-- Open Cheering Beak -->
+                            <path d="M33,21 L46,16 L35,24 L45,28 L33,27 Z" fill="#FFD43B" stroke="#1E1E1E" stroke-width="2.2" stroke-linejoin="round"/>
+                            <!-- Happy Closed Eye -->
+                            <path d="M23,21 Q27,16 31,21" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Wings Raised in Celebration -->
+                            <path d="M13,26 Q3,16 9,11" fill="none" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- JOYFUL DANCING SNOOPY -->
+                        <g transform="translate(108, 22)">
+                            <!-- Fast Wagging Tail -->
+                            <path d="M26,138 Q8,125 14,115 Q22,115 30,132" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+                            <path d="M5,117 Q1,124 5,131" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M11,110 Q16,106 22,110" fill="none" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round"/>
+
+                            <!-- Torso -->
+                            <path d="M38,94 C28,114 28,142 36,158 C44,168 68,168 76,158 C84,142 78,114 66,94 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4"/>
+
+                            <!-- Black Spot -->
+                            <path d="M32,120 C26,126 26,140 33,145 C39,142 39,126 32,120 Z" fill="#1E1E1E"/>
+
+                            <!-- Snoopy Red Collar -->
+                            <path d="M38,92 Q52,99 67,92 L69,100 Q52,107 36,100 Z" fill="#D93829" stroke="#1E1E1E" stroke-width="3"/>
+
+                            <!-- Both Paws Dancing in the Air -->
+                            <path d="M36,104 C17,89 11,71 17,65 C22,61 30,68 38,88" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+                            <path d="M68,104 C89,87 97,69 91,63 C86,59 77,68 68,88" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+
+                            <!-- Happy Dancing Feet -->
+                            <path d="M36,160 C26,160 22,172 34,174 L54,174 C58,174 58,162 50,160 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5"/>
+                            <g transform="rotate(-24, 68, 160)">
+                                <path d="M60,156 C52,156 50,168 60,170 L82,170 C88,170 86,158 76,156 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="3.5"/>
+                            </g>
+
+                            <!-- JOYFUL HEAD (Ears flying up, big Peanuts smile!) -->
+                            <g transform="rotate(-15, 56, 78)">
+                                <path d="M32,80 C20,60 32,24 64,24 C92,24 118,36 124,54 C128,68 112,82 86,82 C68,82 48,90 32,80 Z" fill="#FFFFFF" stroke="#1E1E1E" stroke-width="4"/>
+
+                                <!-- Floppy Ear Flying Up in Happy Dance -->
+                                <path d="M38,44 C14,34 4,56 16,68 C28,78 44,64 44,48 Z" fill="#1E1E1E"/>
+
+                                <!-- Big Black Nose -->
+                                <ellipse cx="123" cy="52" rx="10" ry="8" fill="#1E1E1E"/>
+                                <ellipse cx="121" cy="49" rx="3.2" ry="2" fill="#FFFFFF" opacity="0.65"/>
+
+                                <!-- Happy Curved Closed Eye -->
+                                <path d="M78,46 Q86,36 94,46" fill="none" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+
+                                <!-- Soft Blush Pink Cheek -->
+                                <ellipse cx="86" cy="58" rx="7.5" ry="4.5" fill="#FF7A9E" opacity="0.6"/>
+
+                                <!-- Classic Big Joyful Peanuts Smile -->
+                                <path d="M84,65 Q102,78 116,64" fill="none" stroke="#1E1E1E" stroke-width="3.5" stroke-linecap="round"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- PANEL 2: HEARTFELT COMIC LETTER PANEL -->
+            <div class="comic-panel p-5 sm:p-7 bg-white relative">
+                <!-- Decorative Blush Pink Heart -->
+                <span class="absolute top-4 right-5 text-[#FF7A9E] text-xl">♥</span>
+
+                <h2 class="font-comic-display text-2xl sm:text-3xl font-bold text-[#1E1E1E] mb-3">
+                    Hello <span class="text-[#D93829]">babbbes</span>,
+                </h2>
+
+                <p class="text-lg sm:text-xl leading-relaxed text-[#1E1E1E] mb-5">
+                    I'm terribly sorry for being a shitty boyfriend. I do not want anyone else but you—please forgive me and watch a movie with me tomorrow pweaseeeeeeee. I know you don't want me to tell my parents about you, but I do, and I want to be with you forever, and that's my first step towards that goal. So be with me until the end, Cookie, please ❤️.
+                </p>
+
+                <div class="text-right border-t-2 border-dashed border-stone-200 pt-3">
+                    <span class="font-comic-display text-lg sm:text-xl font-bold text-[#D93829]">
+                        Forever yours ❤️
+                    </span>
+                </div>
+            </div>
+
+            <!-- PANEL 3: INTERACTIVE FORGIVENESS PROMPT & CELEBRATION STATE -->
+            <div id="forgivenessPanel" class="comic-panel p-5 sm:p-6 bg-[#FAF4E6] text-center relative overflow-hidden">
+
+                <!-- STAGE 2 PROMPT -->
+                <div id="promptQuestionArea">
+                    <h3 class="font-comic-display text-xl sm:text-2xl font-bold text-[#1E1E1E] mb-1">
+                        Will you forgive me &amp; watch a movie tomorrow? 🥺🍿
+                    </h3>
+                    <p id="noButtonHint" class="text-sm sm:text-base text-[#D93829] font-bold min-h-[24px] mb-4">
+                        (Snoopy &amp; Woodstock are crossing their paws...)
+                    </p>
+
+                    <!-- Safe Bounded Play Area for Buttons -->
+                    <div id="buttonsArena" class="relative w-full min-h-[96px] flex flex-wrap items-center justify-center gap-4">
+                        <!-- YES BUTTON (grows each time No is dodged) -->
+                        <button id="yesBtn" onclick="handleForgiven()" class="comic-btn bg-gradient-to-b from-[#FF5E7E] to-[#D93829] text-white font-comic-display text-xl sm:text-2xl font-bold px-8 py-3 rounded-2xl z-10">
+                            Yes! ❤️
+                        </button>
+
+                        <!-- PLAYFUL DODGING NO BUTTON (clamped strictly inside buttonsArena) -->
+                        <button id="noBtn" onmouseenter="dodgeNoButton(event)" ontouchstart="dodgeNoButton(event)" onclick="dodgeNoButton(event)" class="comic-btn bg-white hover:bg-stone-100 text-[#1E1E1E] font-bold text-base sm:text-lg px-5 py-2.5 rounded-2xl z-20">
+                            No
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STAGE 3 CELEBRATION STATE -->
+                <div id="forgivenCelebration" class="hidden py-2 relative">
+                    <div class="inline-block bg-[#FFD43B] border-2 border-[#1E1E1E] px-4 py-1 rounded-full text-xs sm:text-sm font-bold mb-2.5 shadow-[2px_2px_0px_#1E1E1E]">
+                        🎉 BEST NEWS EVER 🎉
+                    </div>
+
+                    <h3 class="font-comic-display text-2xl sm:text-3xl font-bold text-[#D93829] mb-2 leading-tight">
+                        YAY!! Movie date tomorrow it is!! 🍿❤️🐶
+                    </h3>
+
+                    <p class="text-lg sm:text-xl text-[#1E1E1E] mb-5">
+                        I love you endlessly, Cookie. Thank you for being mine.
+                    </p>
+
+                    <button onclick="triggerCelebrationBurst()" class="comic-btn bg-[#FF7A9E] hover:bg-[#ff6690] text-white font-comic-display font-bold px-5 py-2 rounded-full text-base">
+                        More Hearts &amp; Popcorn 💕🍿
+                    </button>
+
+                    <!-- Subtle Replay Link at Bottom Corner -->
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="replayCard()" class="text-xs text-stone-500 hover:text-[#1E1E1E] underline transition cursor-pointer">
+                            Replay ↺
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        let noDodgeCount = 0;
+        let yesScale = 1;
+
+        // Cute pleading messages cycled when "No" is tapped or hovered
+        const pleadingMessages = [
+            "Look at Snoopy’s sad face! 🥺",
+            "Movie snacks are on me! 🍿",
+            "Cookie pweaseeee ❤️",
+            "Snoopy believes in us! 🐶",
+            "Wrong button babbbes! 🙈"
+        ];
+
+        // Stage 1 -> Stage 2: Smooth 3D Envelope Opening Transition
+        function openEnvelope() {
+            const envelopeCard = document.getElementById('envelopeCard');
+            const envelopeStage = document.getElementById('envelopeStage');
+            const cardStage = document.getElementById('cardStage');
+
+            // Trigger 3D top flap rotation
+            envelopeCard.classList.add('is-opening');
+
+            setTimeout(() => {
+                envelopeStage.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    envelopeStage.classList.add('hidden');
+                    cardStage.classList.remove('hidden');
+                    cardStage.classList.add('flex');
+                    spawnFloatingParticles(['❤️', '💕', '🐾'], 6);
+                }, 260);
+            }, 340);
+        }
+
+        // Playful "No" Button Hop — strictly clamped inside the visible card container
+        function dodgeNoButton(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const hint = document.getElementById('noButtonHint');
+            const arena = document.getElementById('buttonsArena');
+
+            // Cycle pleading message on the button & update hint text
+            const currentPhrase = pleadingMessages[noDodgeCount % pleadingMessages.length];
+            noBtn.textContent = currentPhrase;
+            hint.textContent = currentPhrase;
+            noDodgeCount++;
+
+            // Grow the "Yes! ❤️" button slightly each dodge (capped cleanly for mobile)
+            yesScale = Math.min(yesScale + 0.11, 1.48);
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            // Switch "No" button to absolute positioning inside buttonsArena on first dodge
+            // and clamp coordinates strictly inside arena bounds so it never clips off an iPhone screen
+            noBtn.style.position = 'absolute';
+            noBtn.style.transition = 'left 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease';
+
+            // Expand arena height slightly so both buttons have breathing room
+            arena.style.minHeight = '124px';
+
+            const arenaWidth = arena.clientWidth;
+            const arenaHeight = arena.clientHeight;
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            const padding = 6;
+            const maxLeft = Math.max(padding, arenaWidth - btnWidth - padding);
+            const maxTop = Math.max(padding, arenaHeight - btnHeight - padding);
+
+            const randomLeft = Math.floor(padding + Math.random() * (maxLeft - padding));
+            const randomTop = Math.floor(padding + Math.random() * (maxTop - padding));
+
+            noBtn.style.left = `${randomLeft}px`;
+            noBtn.style.top = `${randomTop}px`;
+        }
+
+        // Stage 2 -> Stage 3: Celebration State when "Yes! ❤️" is tapped
+        function handleForgiven() {
+            // Switch Snoopy illustration to Happy Dance
+            document.getElementById('sadSnoopySvg').classList.add('hidden');
+            document.getElementById('happySnoopySvg').classList.remove('hidden');
+
+            // Update speech bubble and status badge
+            document.getElementById('snoopySpeechText').textContent =
+                `"WOOHOO!! Happy Snoopy dance time!! See you tomorrow, Cookie! 🍿❤️"`;
+            const badge = document.getElementById('panelStatusBadge');
+            badge.textContent = "Happy Dance Mode 🎉";
+            badge.classList.remove('bg-[#FF7A9E]/30');
+            badge.classList.add('bg-[#FFD43B]');
+
+            // Swap prompt area for celebration banner
+            document.getElementById('promptQuestionArea').classList.add('hidden');
+            document.getElementById('forgivenCelebration').classList.remove('hidden');
+
+            // Launch hearts, popcorn & confetti
+            triggerCelebrationBurst();
+        }
+
+        // Burst of floating hearts, popcorn emojis, and warm confetti
+        function triggerCelebrationBurst() {
+            spawnFloatingParticles(['❤️', '🍿', '💕', '🐶', '✨'], 14);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 72,
+                    origin: { y: 0.65 },
+                    colors: ['#D93829', '#FFD43B', '#FF7A9E', '#FFFDF7']
+                });
+            }
+        }
+
+        // Spawn floating emojis around Snoopy's stage
+        function spawnFloatingParticles(emojis, count) {
+            const container = document.getElementById('snoopyStageContainer');
+            if (!container) return;
+
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'floating-particle text-2xl sm:text-3xl';
+                    el.textContent = emojis[i % emojis.length];
+                    el.style.left = `${14 + Math.random() * 72}%`;
+                    el.style.bottom = `${12 + Math.random() * 35}%`;
+                    container.appendChild(el);
+
+                    setTimeout(() => el.remove(), 2300);
+                }, i * 130);
+            }
+        }
+
+        // Reset everything cleanly back to Stage 1 (Closed Envelope)
+        function replayCard() {
+            noDodgeCount = 0;
+            yesScale = 1;
+
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const arena = document.getElementById('buttonsArena');
+
+            yesBtn.style.transform = 'scale(1)';
+            noBtn.style.position = 'static';
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            noBtn.textContent = 'No';
+            arena.style.minHeight = '96px';
+
+            document.getElementById('noButtonHint').textContent = "(Snoopy & Woodstock are crossing their paws...)";
+            document.getElementById('sadSnoopySvg').classList.remove('hidden');
+            document.getElementById('happySnoopySvg').classList.add('hidden');
+            document.getElementById('snoopySpeechText').textContent = `"I'm really sorry, Cookie... can we watch a movie tomorrow? 🥺"`;
+
+            const badge = document.getElementById('panelStatusBadge');
+            badge.textContent = "Puppy Eyes Mode 🥺";
+            badge.classList.remove('bg-[#FFD43B]');
+            badge.classList.add('bg-[#FF7A9E]/30');
+
+            document.getElementById('forgivenCelebration').classList.add('hidden');
+            document.getElementById('promptQuestionArea').classList.remove('hidden');
+
+            const cardStage = document.getElementById('cardStage');
+            const envelopeStage = document.getElementById('envelopeStage');
+            const envelopeCard = document.getElementById('envelopeCard');
+
+            cardStage.classList.add('hidden');
+            cardStage.classList.remove('flex');
+            envelopeCard.classList.remove('is-opening');
+            envelopeStage.classList.remove('hidden', 'opacity-0', 'scale-95');
+        }
+    </script>
+</body>
+</html>
